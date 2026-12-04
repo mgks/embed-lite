@@ -1,16 +1,19 @@
 import { providers } from './services/index.js';
 /**
- * Iterates through completely static, zero-dependency URL regex mappings.
- * It identifies the platform implicitly and generates either an `<iframe>`
- * or a specific secure embed script code snippet (e.g. `<blockquote class="twitter-tweet">...`).
- *
- * @param urlStr  The target URL to generate embed code for.
- * @param options Options defining additional classes or query parameters.
- * @returns EmbedResult containing the raw HTML string, or null if unsupported.
+ * Iterates through static, zero-dependency URL mappings.
+ * Strictly requires `http:` or `https:` URLs, validates exact host domain boundaries,
+ * and emits escaped, lazy-loaded, referrer-hardened embed markup.
  */
 export function embed(urlStr, options = {}) {
+    if (typeof urlStr !== 'string' || urlStr.length === 0 || urlStr.length > 8192) {
+        return null;
+    }
     try {
         const parsedUrl = new URL(urlStr);
+        // Security gate: only http:// and https:// URLs may ever be embedded (blocks javascript:, data:, file:, ftp:, ws:)
+        if (parsedUrl.protocol !== 'https:' && parsedUrl.protocol !== 'http:') {
+            return null;
+        }
         for (const provider of providers) {
             if (provider.match(parsedUrl)) {
                 const html = provider.generate(parsedUrl, options);
@@ -20,11 +23,9 @@ export function embed(urlStr, options = {}) {
             }
         }
     }
-    catch (error) {
-        // If URL parsing fails (e.g. invalid string format), fail gracefully.
+    catch {
         return null;
     }
-    // No recognized static provider
     return null;
 }
 export * from './types.js';

@@ -1,8 +1,10 @@
 export interface EmbedOptions {
     /** Map of additional query parameters added to the iframe or fetch request. */
     params?: Record<string, string | number>;
-    /** Optional class name to attach to the wrapper div or blockquote */
+    /** Optional class name to attach to the wrapper div, iframe, or blockquote. */
     className?: string;
+    /** Enable enhanced privacy mode (`youtube-nocookie.com`, Vimeo `dnt=1`, X `data-dnt="true"`). */
+    privacyMode?: boolean;
     [key: string]: any;
 }
 export interface EmbedResult {

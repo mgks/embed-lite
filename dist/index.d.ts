@@ -1,12 +1,8 @@
 import { EmbedOptions, EmbedResult } from './types.js';
 /**
- * Iterates through completely static, zero-dependency URL regex mappings.
- * It identifies the platform implicitly and generates either an `<iframe>`
- * or a specific secure embed script code snippet (e.g. `<blockquote class="twitter-tweet">...`).
- *
- * @param urlStr  The target URL to generate embed code for.
- * @param options Options defining additional classes or query parameters.
- * @returns EmbedResult containing the raw HTML string, or null if unsupported.
+ * Iterates through static, zero-dependency URL mappings.
+ * Strictly requires `http:` or `https:` URLs, validates exact host domain boundaries,
+ * and emits escaped, lazy-loaded, referrer-hardened embed markup.
  */
 export declare function embed(urlStr: string, options?: EmbedOptions): EmbedResult | null;
 export * from './types.js';

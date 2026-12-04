@@ -188,3 +188,37 @@ describe('brute fuzz: large and unicode inputs', () => {
     assert.doesNotThrow(() => embed('https://example.com/🎉'));
   });
 });
+
+describe('security & privacy hardening', () => {
+  it('blocks non-http(s) URL protocols (javascript:, data:, ftp:, ws:, file:)', () => {
+    assert.equal(embed('javascript://x.com/user/status/123'), null);
+    assert.equal(embed('ftp://x.com/user/status/123'), null);
+    assert.equal(embed('ws://youtube.com/watch?v=dQw4w9WgXcQ'), null);
+    assert.equal(embed('file:///etc/passwd'), null);
+    assert.equal(embed('data:text/html,<script>alert(1)</script>'), null);
+  });
+
+  it('rejects domain-substring spoofing (e.g. netflix.com matching x.com, evil-youtube.com)', () => {
+    assert.equal(embed('https://netflix.com/user/status/123'), null);
+    assert.equal(embed('https://dropbox.com/user/status/123'), null);
+    assert.equal(embed('https://evil-youtube.com/watch?v=dQw4w9WgXcQ'), null);
+    assert.equal(embed('https://notvimeo.com/76979871'), null);
+    assert.equal(embed('https://faketiktok.com/@user/video/1234567890'), null);
+  });
+
+  it('includes lazy loading, strict-origin-when-cross-origin referrer policy, and privacyMode', () => {
+    const yt = embed('https://www.youtube.com/watch?v=dQw4w9WgXcQ', { privacyMode: true });
+    assert.ok(yt);
+    assert.match(yt.html, /youtube-nocookie\.com\/embed\/dQw4w9WgXcQ/);
+    assert.match(yt.html, /loading="lazy"/);
+    assert.match(yt.html, /referrerpolicy="strict-origin-when-cross-origin"/);
+
+    const vimeoRes = embed('https://vimeo.com/76979871', { privacyMode: true });
+    assert.ok(vimeoRes);
+    assert.match(vimeoRes.html, /player\.vimeo\.com\/video\/76979871\?dnt=1/);
+
+    const gist = embed('https://gist.github.com/user/abc123');
+    assert.ok(gist);
+    assert.match(gist.html, /sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"/);
+  });
+});

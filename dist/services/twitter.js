@@ -1,19 +1,19 @@
-import { escapeAttr } from '../utils.js';
+import { escapeAttr, isHost } from '../utils.js';
 export const twitter = {
     name: 'Twitter',
-    // Match x.com or twitter.com status links
-    match: (url) => (url.hostname.includes('twitter.com') || url.hostname.includes('x.com')) && url.pathname.includes('/status/'),
+    match: (url) => isHost(url, 'twitter.com', 'x.com') && url.pathname.includes('/status/'),
     generate: (url, options = {}) => {
-        if (url.hostname === 'x.com' || url.hostname === 'www.x.com') {
-            url.hostname = 'twitter.com';
+        const cloned = new URL(url.toString());
+        if (cloned.hostname === 'x.com' || cloned.hostname === 'www.x.com') {
+            cloned.hostname = 'twitter.com';
         }
-        const safeHref = escapeAttr(url.href);
+        const safeHref = escapeAttr(cloned.href);
         const cx = options.className ? ` ${escapeAttr(options.className)}` : '';
-        // Twitter/X uses a standard blockquote + widgets.js payload for secure embedding without iframes.
+        const dntAttr = options.privacyMode !== false ? ' data-dnt="true"' : '';
         return `
-<blockquote class="twitter-tweet${cx}">
+<blockquote class="twitter-tweet${cx}"${dntAttr}>
     <a href="${safeHref}"></a>
   </blockquote>
   <script async src="https://platform.x.com/widgets.js" charset="utf-8"></script>`.trim();
-    }
+    },
 };
