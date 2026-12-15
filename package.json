@@ -16,7 +16,7 @@
     "test": "npm run build >/dev/null && node --test"
   },
   "devDependencies": {
-    "esbuild": "^0.28.1",
+    "esbuild": "^0.28.2",
     "typescript": "^7.0.2"
   },
   "allowScripts": {
